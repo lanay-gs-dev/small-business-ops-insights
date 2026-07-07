@@ -1,0 +1,8 @@
+customer_id,location,program,last_visit_date,visits_last_30_days,visits_previous_30_days,status,monthly_fee,lead_source
+CUST-001,North Branch,Youth Program,2026-07-01,8,10,active,149,referral
+CUST-002,North Branch,Adult Program,2026-06-18,2,7,active,169,paid_search
+CUST-003,Central Branch,Youth Program,2026-07-03,9,8,active,149,organic
+CUST-004,Central Branch,Adult Program,2026-06-12,1,6,active,169,social
+CUST-005,West Branch,Family Plan,2026-07-02,12,12,active,249,referral
+CUST-006,West Branch,Youth Program,2026-05-30,0,4,inactive,149,paid_search
+
