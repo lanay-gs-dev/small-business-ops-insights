@@ -1,91 +1,55 @@
 # Small Business Operations Insights
 
-A lightweight analytics and AI reporting project for a small service-based business. The MVP turns spreadsheet-style business data into retention insights, activity trends, and a plain-English weekly owner summary.
+A working local analytics and intelligent automation MVP for a synthetic service business. Turn attendance records into transparent outreach decisions, with a persistent review queue and audit trail.
 
-**Status:** Planning / MVP build.
+## Run
 
-## Problem
+Python 3.10+, no packages or cloud resources:
 
-Small businesses often track customers, attendance, payments, and marketing activity across disconnected spreadsheets. That makes it hard for an owner to see what is working, who may be at risk of leaving, and what needs attention each week.
-
-This project focuses on a practical question:
-
-> What would a small business owner need to know every week to improve retention, sales visibility, and operational follow-up?
-
-## MVP Goal
-
-Build a simple workflow that turns sample business data into:
-
-- retention insights
-- basic activity trends
-- simple revenue summaries
-- at-risk customer flags
-- a weekly AI-generated owner summary
-
-## Current Scope
-
-The first version is intentionally small:
-
-- representative sample CSV data
-- Python data processing
-- retention and activity metrics
-- simple reporting output
-- AI-generated weekly summary draft
-
-## Out Of Scope For MVP
-
-- payment processing
-- payroll
-- real customer data
-- full CRM replacement
-- production authentication
-- multi-location enterprise deployment
-
-## Planned Workflow
-
-```mermaid
-flowchart LR
-    A[Sample Business Data] --> B[Clean and Validate]
-    B --> C[Metrics Engine]
-    C --> D[Retention Risk Flags]
-    C --> E[Revenue and Activity Summary]
-    D --> F[Weekly Owner Summary]
-    E --> F
+```bash
+python3 server.py
+# Open http://127.0.0.1:8766
+python3 insights.py --as-of 2026-07-04
+python3 -m automation.outreach --as-of 2026-07-04
+python3 -m unittest discover -s tests -v
 ```
 
-## Tech Stack
+The dashboard uses synthetic sample data. Choose July 4, 2026, generate a report, create review tasks, approve one and mark it complete. Repeating queue creation for the same date/customer does not duplicate tasks. `outreach.sqlite` persists local state; deleting it resets the demo. An optional Streamlit view is available with `streamlit run app.py` if installed.
 
-### Planned / Target
+## Implemented and tested
 
-- Python
-- pandas
-- CSV sample data
-- Pydantic for validation
-- LLM summary generation
-- Streamlit or lightweight dashboard
-- AWS deployment option later
+- CSV field, identifier, status, numeric range and date validation.
+- Attendance totals and change, active-customer share, estimated recurring fees and location breakdown.
+- Explainable outreach rules: 14+ days without a visit or at least a 50% attendance decline among active customers.
+- Deterministic weekly owner summary tied directly to measured values.
+- SQLite automation queue, duplicate suppression, review transitions and timestamped actor audit records.
+- Browser dashboard and JSON report/queue endpoints.
 
-## Roadmap
+Sample result: **5 active customers, $885 estimated monthly recurring fees, 32 visits, 2 outreach flags**. These are synthetic demo results. Active share is not cohort retention; monthly fees are not collected revenue; flags are not calibrated churn probabilities. The summary is template-generated, not an LLM claim.
 
-- [x] Define MVP scope
-- [x] Create public project framing
-- [x] Add representative sample data structure
-- [ ] Build data loading and validation
-- [ ] Add retention and activity metrics
-- [ ] Add at-risk customer flagging
-- [ ] Generate weekly owner summary
-- [ ] Add simple dashboard or report view
-- [ ] Document lessons learned and tradeoffs
+```mermaid
+flowchart TD
+    A[Synthetic CSV] --> B[Validation]
+    B --> C[Metrics and outreach rules]
+    C --> D[Dashboard and owner summary]
+    C --> E[Idempotent SQLite queue]
+    E --> F[Human review]
+    F --> G[Approved or dismissed]
+    G --> H[Completion and audit receipt]
+```
 
-## Design Principles
+## Intelligent automation demonstration
 
-- Start with a useful weekly report before building a full dashboard.
-- Use representative sample data only.
-- Keep money movement outside the system; this project reports on data, not payments.
-- Prefer simple metrics the owner can act on.
-- Use AI to explain trends, not to hide unclear data.
+`automation/outreach.py` implements a useful business process: convert explainable signals into an accountable work queue. Allowed transitions are `pending_review → approved → completed` and `pending_review → dismissed`. Approval records a reviewer. It does not send messages, contact customers or modify billing systems. The dashboard's reviewer field is an audit label, not authenticated identity.
 
-## Repository Notes
+## Interview walkthrough
 
-This repository uses fictional sample data. No private business, customer, payment, or employer data is included.
+1. Explain disconnected spreadsheets and missed follow-up as the business problem.
+2. Show the sample metrics and how `analyze` computes each field.
+3. Explain why inactivity and attendance decline are transparent starting rules.
+4. Run queue creation twice and show duplicate suppression.
+5. Discuss separating recommendations, approval and external actions.
 
+## Validation and limitations
+
+Seven tests pass locally, including numeric outputs, duplicate rejection, future-date rejection, idempotency, transition control audit counts and in-memory HTTP request/response workflows. Live HTTP/browser execution is blocked by the current execution environment; the server has not been visually verified here. No live LLM summary, CRM connector, email delivery, production authentication, multi-user authorization or cloud deployment is implemented. Streamlit is optional and unverified locally. Future work: labeled retention evaluation, cohort metrics, retry-safe CRM adapters and authenticated approvals. AWS Lambda, S3 and managed database services are deployment options only; no infrastructure is provisioned.
